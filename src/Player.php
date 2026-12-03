@@ -6,7 +6,6 @@ use Villermen\RuneScape\Exception\InvalidNameException;
 
 class Player
 {
-    protected const RUNEMETRICS_URL = 'https://apps.runescape.com/runemetrics/app/overview/player/%s';
     protected const CHAT_HEAD_URL = 'https://secure.runescape.com/m=avatar-rs/%s/chat.gif';
     protected const FULL_BODY_URL = 'https://secure.runescape.com/m=avatar-rs/%s/full.gif';
 
@@ -51,10 +50,5 @@ class Player
     public function getFullBodyUrl(): string
     {
         return sprintf(self::FULL_BODY_URL, $this->getName());
-    }
-
-    public function getRuneMetricsUrl(): string
-    {
-        return sprintf(self::RUNEMETRICS_URL, $this->getName());
     }
 }

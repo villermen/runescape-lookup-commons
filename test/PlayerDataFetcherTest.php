@@ -43,15 +43,6 @@ class PlayerDataFetcherTest extends TestCase
     }
 
     /** @return mixed[] */
-    public static function runeMetricsProvider(): array
-    {
-        return [
-            'file' => [__DIR__ . '/fixtures/runemetrics.json'],
-            'live' => ['live'],
-        ];
-    }
-
-    /** @return mixed[] */
     public static function adventurersLogProvider(): array
     {
         return [
@@ -86,24 +77,6 @@ class PlayerDataFetcherTest extends TestCase
         self::assertHighScoreEntryCounts($highScore, count(OsrsSkill::cases()), count(OsrsActivity::cases()));
     }
 
-    #[DataProvider('runeMetricsProvider')]
-    public function testFetchRuneMetrics(string $source): void
-    {
-        $player = new Player(self::MEMBER_PLAYER_NAME);
-        $dataFetcher = $this->createDataFetcher($source);
-
-        $runeMetrics = $dataFetcher->fetchRuneMetrics($player);
-        self::assertEquals('Excl', $runeMetrics->displayName);
-        // You would expect this to equal the index lite value, but it doesn't...
-        self::assertGreaterThanOrEqual(1983, $runeMetrics->highScore->getSkill(Rs3Skill::TOTAL)->level);
-        self::assertEquals(187952, $runeMetrics->highScore->getSkill(Rs3Skill::DIVINATION)->xp);
-        // RuneMetrics does not include activities in high score.
-        self::assertNull($runeMetrics->highScore->getActivity(Rs3Activity::CONQUEST)->score);
-        self::assertCount(20, $runeMetrics->activityFeed->items);
-        self::assertGreaterThanOrEqual(new \DateTime('2022-09-05 04:13:00', new \DateTimeZone('UTC')), $runeMetrics->activityFeed->items[0]->time);
-        self::assertHighScoreEntryCounts($runeMetrics->highScore, count(Rs3Skill::cases()), 0);
-    }
-
     #[DataProvider('adventurersLogProvider')]
     public function testFetchAdventurersLog(string $source): void
     {
@@ -124,13 +97,6 @@ class PlayerDataFetcherTest extends TestCase
 
         try {
             $dataFetcher->fetchIndexLite($player, oldSchool: false);
-            self::fail();
-        } catch (FetchFailedException) {
-            self::addToAssertionCount(1);
-        }
-
-        try {
-            $dataFetcher->fetchRuneMetrics($player);
             self::fail();
         } catch (FetchFailedException) {
             self::addToAssertionCount(1);

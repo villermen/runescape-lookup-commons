@@ -17,7 +17,6 @@ use Villermen\RuneScape\HighScore\Rs3HighScore;
 use Villermen\RuneScape\Player;
 use Villermen\RuneScape\PlayerData\AdventurersLogData;
 use Villermen\RuneScape\PlayerData\GroupIronmanData;
-use Villermen\RuneScape\PlayerData\RuneMetricsData;
 
 /**
  * Fetches and converts external API data to usable objects.
@@ -103,71 +102,6 @@ class PlayerDataFetcher
             'skills' => $skills,
             'activities' => $activities,
         ], $oldSchool);
-    }
-
-    /**
-     * May yield unranked and non-member RS3 high score data, but lacks high score activities.
-     *
-     * @throws FetchFailedException
-     * @throws DataConversionException
-     */
-    public function fetchRuneMetrics(Player $player): RuneMetricsData
-    {
-        $url = sprintf('https://apps.runescape.com/runemetrics/profile/profile?user=%s&activities=20', urlencode($player->getName()));
-        $data = @json_decode($this->fetchUrl($url), associative: true);
-
-        if (!$data) {
-            throw new DataConversionException('Could not decode RuneMetrics API response.');
-        }
-
-        if (isset($data['error'])) {
-            throw new FetchFailedException(
-                'RuneMetrics API returned an error. User may not exist or have their profile set to private.'
-            );
-        }
-
-        // HighScore
-        $totalRank = isset($data['rank']) ? (int)str_replace(',', '', $data['rank']) : null;
-
-        $skills = [
-            [
-                'id' => 0,
-                'rank' => $totalRank,
-                'level' => $data['totalskill'],
-                'xp' => $data['totalxp'],
-            ]
-        ];
-
-        foreach($data['skillvalues'] as $skillvalue) {
-            $skills[] = [
-                // +1 because total is not considered a skill.
-                'id' => $skillvalue['id'] + 1,
-                'rank' =>  $skillvalue['rank'] ?? null,
-                'level' => $skillvalue['level'],
-                'xp' => (int)($skillvalue['xp'] / 10),
-            ];
-        }
-
-        // ActivityFeed
-        $activities = [];
-        foreach($data['activities'] as $activity) {
-            $time = new \DateTimeImmutable($activity['date'], new \DateTimeZone('UTC'));
-
-            $activities[] = new ActivityFeedItem(
-                $time,
-                trim($activity['text']),
-                trim($activity['details'])
-            );
-        }
-
-        return new RuneMetricsData(
-            $data['name'],
-            HighScore::fromArray([
-                'skills' => $skills,
-                'activities' => [],
-            ], oldSchool: false),
-            new ActivityFeed($activities),
-        );
     }
 
     /**

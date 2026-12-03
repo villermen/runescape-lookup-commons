@@ -3,9 +3,7 @@ A PHP library containing RuneScape lookup components.
 
 ## Features
 - Fetch and compare RS3 and OSRS high scores.
-- Alternatively for RS3, RuneMetrics can be used to obtain high scores and activity feed together. It may contain high
-  score data even for non-member players, but lacks activity high scores.
-- Fetch player activity feed via RuneMetrics or Adventurer's log.
+- Fetch player activity feed via Adventurer's log.
 - Calculate combat levels and virtual skill levels.
 
 ## Installation
@@ -55,11 +53,6 @@ $comparison = $highScore1->compareTo($highScore2);
 $comparison->getLevelDifference(Rs3Skill::ATTACK); // -1
 $comparison->getRankDifference(Rs3Skill::ATTACK); // null
 $comparison->getXpDifference(Rs3Skill::ATTACK); // 420
-
-$runeMetrics = $fetcher->fetchRuneMetrics($player);
-$runeMetrics->displayName; // "PlayerName"
-$runeMetrics->highScore; // Rs3HighScore
-$runeMetrics->activityFeed->items[0]->title; // "Quest complete: Evil Dave's big day out"
 
 $adventurersLog = $fetcher->fetchAdventurersLog($player);
 $adventurersLog->displayName; // "PlayerName"
